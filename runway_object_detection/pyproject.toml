@@ -1,0 +1,11 @@
+[project]
+name = "runway-object-detection"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fiftyone>=1.15.0",
+    "labelme2yolo>=0.3.3",
+    "ultralytics>=8.4.55",
+]
