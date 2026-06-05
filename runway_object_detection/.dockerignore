@@ -1,0 +1,32 @@
+# Datasets
+Dataset/
+YOLODataset/
+
+
+# Videos
+videos/
+*.mp4
+*.webm
+*.avi
+*.mov
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+
+# Git
+.git/
+.gitignore
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+
+# Logs
+*.log

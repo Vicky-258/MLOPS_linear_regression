@@ -1,11 +1,5 @@
-import fiftyone.zoo as foz
+from ultralytics import YOLO
 
-dataset = foz.load_zoo_dataset(
-    "coco-2017",
-    split="validation",
-    label_types=["detections"],
-    classes=["bird", "truck", "car", "bottle", "backpack", "suitcase"],
-    max_samples=100,
-)
+model = YOLO("best.pt")
 
-print(dataset)
+print("Inference completed!")
