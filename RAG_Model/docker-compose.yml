@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  microrag:
+    build: .
+    container_name: microrag-service
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./mlruns:/app/mlruns
+      - ./vector_store.json:/app/vector_store.json
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped

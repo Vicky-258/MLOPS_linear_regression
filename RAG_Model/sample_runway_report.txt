@@ -1,0 +1,15 @@
+RUNWAY STATUS AND INSPECTION REPORT
+Airport: Metropolis International (MET)
+Date: 2026-06-05
+
+1. Runway 09L/27R Status
+Runway 09L/27R is fully operational. A visual surface inspection was completed at 06:30 UTC. The inspection revealed that the runway surface is dry and free of foreign object debris (FOD). High-intensity runway edge lights are functional. The braking action is reported as good by recent landing Boeing 737 aircraft.
+
+2. Runway 09R/27L Maintenance Notes
+Runway 09R/27L is closed for scheduled maintenance from 08:00 UTC to 14:00 UTC. Maintenance crews are performing joint sealing and asphalt crack repairs on the touchdown zone of Runway 09R. The landing lights system (PAPI) on Runway 27L is undergoing calibration and will remain offline until the runway reopens.
+
+3. Weather and Environmental Conditions
+Current wind is 090 degrees at 12 knots. Visibility is 10 kilometers with scattered clouds at 3000 feet. There is a potential forecast for light showers after 16:00 UTC, which may lead to wet runway surfaces. The airport operations team is monitoring friction coefficients.
+
+4. Emergency Equipment and Services
+Aircraft Rescue and Firefighting (ARFF) services are at Category 8 status. All response vehicles are ready and stationed at the primary fire station near taxiway Bravo.

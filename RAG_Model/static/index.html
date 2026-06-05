@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MicroRAG MLOps Dashboard</title>
+    <!-- Modern web font styling -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/index.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Header -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="logo-icon"></div>
+                <h1>MicroRAG <span>MLOps</span></h1>
+            </div>
+            <div class="status-indicator">
+                <span class="status-dot online"></span>
+                <span class="status-text">CPU-Offline Engine</span>
+            </div>
+            <button id="clear-db-btn" class="btn btn-danger-outline">Clear Database</button>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="dashboard-grid">
+            
+            <!-- Left Panel: Controls & Ingestion -->
+            <section class="control-panel flex-column">
+                
+                <!-- 1. Document Ingestion Card -->
+                <div class="glass-card">
+                    <div class="card-header">
+                        <h2>Document Ingestion</h2>
+                        <p class="subtitle">Upload TXT, MD, or PDF documents</p>
+                    </div>
+                    <form id="ingestion-form" class="form-group">
+                        <div class="file-drop-zone" id="drop-zone">
+                            <input type="file" id="file-input" accept=".txt,.md,.pdf" required>
+                            <div class="drop-zone-text">
+                                <span class="upload-icon">📁</span>
+                                <strong>Choose a file</strong> or drag it here
+                                <span class="file-limit">TXT, MD, PDF (parsed via pdftotext)</span>
+                            </div>
+                            <div class="selected-file-info" id="selected-file-info" style="display: none;">
+                                <span class="selected-filename" id="file-name-text"></span>
+                                <span class="remove-file-btn" id="remove-file-btn">✕</span>
+                            </div>
+                        </div>
+
+                        <div class="grid-2-col" style="margin-top: 15px;">
+                            <div class="input-field">
+                                <label for="chunk-size">Chunk Size (chars)</label>
+                                <input type="number" id="chunk-size" value="500" min="100" max="2000">
+                            </div>
+                            <div class="input-field">
+                                <label for="chunk-overlap">Overlap (chars)</label>
+                                <input type="number" id="chunk-overlap" value="100" min="0" max="500">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" id="ingest-submit-btn">
+                            <span class="btn-text">Ingest & Index</span>
+                            <div class="btn-loader" style="display: none;"></div>
+                        </button>
+                    </form>
+                    <div id="ingest-status" class="status-msg"></div>
+                </div>
+
+                <!-- 2. RAG Query Card -->
+                <div class="glass-card">
+                    <div class="card-header">
+                        <h2>Semantic Query</h2>
+                        <p class="subtitle">Ask the knowledge base questions</p>
+                    </div>
+                    <form id="query-form" class="form-group">
+                        <div class="input-field">
+                            <label for="query-input">User Question</label>
+                            <textarea id="query-input" placeholder="Type your query (e.g. What is the runway condition?)" required rows="3"></textarea>
+                        </div>
+                        <div class="input-field">
+                            <label for="top-k">Retrieve Context (Top-K)</label>
+                            <select id="top-k">
+                                <option value="1">1 Chunk</option>
+                                <option value="2">2 Chunks</option>
+                                <option value="3" selected>3 Chunks</option>
+                                <option value="5">5 Chunks</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-accent" id="query-submit-btn">
+                            <span class="btn-text">Run RAG Pipeline</span>
+                            <div class="btn-loader" style="display: none;"></div>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Right Panel: Results & Stats -->
+            <section class="results-panel flex-column">
+                
+                <!-- 3. Stat Cards -->
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <span class="stat-label">Total Indexed Chunks</span>
+                        <span class="stat-val" id="stat-chunks">0</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Ingested Files</span>
+                        <span class="stat-val" id="stat-docs">0</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Avg. Latency (Query)</span>
+                        <span class="stat-val" id="stat-latency">0ms</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Feedback Score</span>
+                        <span class="stat-val" id="stat-feedback">0%</span>
+                    </div>
+                </div>
+
+                <!-- 4. RAG Response Card -->
+                <div class="glass-card flex-grow" id="response-card">
+                    <div class="card-header flex-row justify-between">
+                        <div>
+                            <h2>Pipeline Response</h2>
+                            <p class="subtitle">Synthesized grounded generation</p>
+                        </div>
+                        <div id="feedback-container" class="feedback-actions" style="display: none;">
+                            <span class="feedback-label">Is this answer helpful?</span>
+                            <button class="feedback-btn" id="feedback-up-btn" title="Thumbs Up">👍</button>
+                            <button class="feedback-btn" id="feedback-down-btn" title="Thumbs Down">👎</button>
+                        </div>
+                    </div>
+                    
+                    <div class="response-placeholder" id="response-placeholder">
+                        <span class="placeholder-icon">🤖</span>
+                        <p>Awaiting query execution. Enter a question on the left panel to retrieve and generate answers.</p>
+                    </div>
+
+                    <div class="response-content" id="response-content" style="display: none;">
+                        <div class="answer-section">
+                            <h3>Generated Answer</h3>
+                            <div class="answer-body" id="generated-answer"></div>
+                        </div>
+
+                        <!-- Timing Details -->
+                        <div class="latency-tags">
+                            <span class="tag">Embed: <strong id="latency-embed">0ms</strong></span>
+                            <span class="tag">Retrieve: <strong id="latency-retrieve">0ms</strong></span>
+                            <span class="tag">Generate: <strong id="latency-generate">0ms</strong></span>
+                            <span class="tag tag-total">Total: <strong id="latency-total">0ms</strong></span>
+                        </div>
+
+                        <div class="retrieved-sources-section">
+                            <h3>Retrieved Source Chunks</h3>
+                            <div class="sources-list" id="sources-list">
+                                <!-- Dynamically populated -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+
+        <!-- Bottom Panel: MLOps Experiment Tracking & System Logs -->
+        <section class="bottom-panel">
+            <div class="glass-card">
+                <div class="card-header">
+                    <h2>MLOps Experiment & Run Tracking</h2>
+                    <p class="subtitle">Local model runs registry (Equivalent to MLflow tracking panel)</p>
+                </div>
+                <div class="table-container">
+                    <table class="run-table">
+                        <thead>
+                            <tr>
+                                <th>Run ID</th>
+                                <th>Timestamp</th>
+                                <th>Run Type</th>
+                                <th>Parameters / Context</th>
+                                <th>Metrics</th>
+                            </tr>
+                        </thead>
+                        <tbody id="runs-table-body">
+                            <tr>
+                                <td colspan="5" class="table-placeholder">No experiment runs recorded yet. Ingest files or execute queries to register runs.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+</body>
+</html>
